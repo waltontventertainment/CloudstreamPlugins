@@ -50,28 +50,39 @@ class VidboxProvider : MainAPI() {
         .chunked(2).map { it.toInt(16).toByte() }.toByteArray()
 
     override val mainPage = mainPageOf(
-        "trending/all/day" to "Trending",
-        "discover/movie" to "Popular movies",
-        "discover/tv" to "Popular TV",
-        "discover/movie" to "Latest movies",
-        "discover/movie" to "Top rated",
+        "trending/all/day" to "Trending Now",
+        "discover/movie" to "Popular Movies",
+        "discover/tv" to "Popular TV Shows",
+        "discover/movie" to "Latest Movies",
+        "discover/movie" to "Top Rated",
+        "movie/now_playing" to "Now Playing",
+        "movie/upcoming" to "Upcoming",
         "discover/movie" to "Action",
         "discover/movie" to "Comedy",
+        "discover/movie" to "Horror",
+        "discover/movie" to "Sci-Fi",
+        "discover/tv" to "Drama TV",
     )
 
     override suspend fun getMainPage(page: Int, request: MainPageRequest): HomePageResponse {
         val builder = StringBuilder("$tmdbUrl/${request.data}?api_key=$tmdbKey&page=$page&include_adult=false")
         when (request.name) {
-            "Popular movies", "Latest movies", "Popular TV" ->
-                builder.append("&sort_by=").append(if (request.name == "Latest movies") "primary_release_date.desc" else "popularity.desc")
-            "Top rated" ->
+            "Popular Movies", "Latest Movies", "Popular TV Shows" ->
+                builder.append("&sort_by=").append(if (request.name == "Latest Movies") "primary_release_date.desc" else "popularity.desc")
+            "Top Rated" ->
                 builder.append("&sort_by=vote_average.desc&vote_count.gte=200")
             "Action" ->
                 builder.append("&sort_by=popularity.desc&with_genres=28")
             "Comedy" ->
                 builder.append("&sort_by=popularity.desc&with_genres=35")
+            "Horror" ->
+                builder.append("&sort_by=popularity.desc&with_genres=27")
+            "Sci-Fi" ->
+                builder.append("&sort_by=popularity.desc&with_genres=878")
+            "Drama TV" ->
+                builder.append("&sort_by=popularity.desc&with_genres=18")
         }
-        if (request.name == "Latest movies") {
+        if (request.name == "Latest Movies") {
             builder.append("&primary_release_date.lte=").append(today())
         }
 
