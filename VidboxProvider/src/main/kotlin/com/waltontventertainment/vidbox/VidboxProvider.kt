@@ -54,33 +54,96 @@ class VidboxProvider : MainAPI() {
         "discover/movie" to "Popular Movies",
         "discover/tv" to "Popular TV Shows",
         "discover/movie" to "Latest Movies",
-        "discover/movie" to "Top Rated",
+        "discover/movie" to "Top Rated Movies",
+        "discover/tv" to "Top Rated TV Shows",
         "movie/now_playing" to "Now Playing",
         "movie/upcoming" to "Upcoming",
-        "discover/movie" to "Action",
-        "discover/movie" to "Comedy",
-        "discover/movie" to "Horror",
-        "discover/movie" to "Sci-Fi",
+        "discover/movie" to "Action Movies",
+        "discover/movie" to "Adventure Movies",
+        "discover/movie" to "Animation Movies",
+        "discover/movie" to "Comedy Movies",
+        "discover/movie" to "Crime Movies",
+        "discover/movie" to "Documentary Movies",
+        "discover/movie" to "Drama Movies",
+        "discover/movie" to "Family Movies",
+        "discover/movie" to "Fantasy Movies",
+        "discover/movie" to "History Movies",
+        "discover/movie" to "Horror Movies",
+        "discover/movie" to "Music Movies",
+        "discover/movie" to "Mystery Movies",
+        "discover/movie" to "Romance Movies",
+        "discover/movie" to "Science Fiction Movies",
+        "discover/movie" to "Thriller Movies",
+        "discover/movie" to "War Movies",
+        "discover/movie" to "Western Movies",
+        "discover/tv" to "Action & Adventure TV",
+        "discover/tv" to "Animation TV",
+        "discover/tv" to "Comedy TV",
+        "discover/tv" to "Crime TV",
+        "discover/tv" to "Documentary TV",
         "discover/tv" to "Drama TV",
+        "discover/tv" to "Family TV",
+        "discover/tv" to "Kids TV",
+        "discover/tv" to "Mystery TV",
+        "discover/tv" to "Sci-Fi & Fantasy TV",
+        "discover/tv" to "Soap TV",
+        "discover/tv" to "Talk TV",
+        "discover/tv" to "War & Politics TV",
+        "discover/tv" to "Western TV",
     )
 
     override suspend fun getMainPage(page: Int, request: MainPageRequest): HomePageResponse {
         val builder = StringBuilder("$tmdbUrl/${request.data}?api_key=$tmdbKey&page=$page&include_adult=false")
         when (request.name) {
-            "Popular Movies", "Latest Movies", "Popular TV Shows" ->
-                builder.append("&sort_by=").append(if (request.name == "Latest Movies") "primary_release_date.desc" else "popularity.desc")
-            "Top Rated" ->
+            "Popular Movies", "Popular TV Shows",
+            "Action Movies", "Adventure Movies", "Animation Movies", "Comedy Movies",
+            "Crime Movies", "Documentary Movies", "Drama Movies", "Family Movies",
+            "Fantasy Movies", "History Movies", "Horror Movies", "Music Movies",
+            "Mystery Movies", "Romance Movies", "Science Fiction Movies",
+            "Thriller Movies", "War Movies", "Western Movies",
+            "Action & Adventure TV", "Animation TV", "Comedy TV", "Crime TV",
+            "Documentary TV", "Drama TV", "Family TV", "Kids TV", "Mystery TV",
+            "Sci-Fi & Fantasy TV", "Soap TV", "Talk TV", "War & Politics TV",
+            "Western TV" ->
+                builder.append("&sort_by=popularity.desc")
+            "Latest Movies" ->
+                builder.append("&sort_by=primary_release_date.desc")
+        }
+        when (request.name) {
+            "Top Rated Movies", "Top Rated TV Shows" ->
                 builder.append("&sort_by=vote_average.desc&vote_count.gte=200")
-            "Action" ->
-                builder.append("&sort_by=popularity.desc&with_genres=28")
-            "Comedy" ->
-                builder.append("&sort_by=popularity.desc&with_genres=35")
-            "Horror" ->
-                builder.append("&sort_by=popularity.desc&with_genres=27")
-            "Sci-Fi" ->
-                builder.append("&sort_by=popularity.desc&with_genres=878")
-            "Drama TV" ->
-                builder.append("&sort_by=popularity.desc&with_genres=18")
+            "Action Movies", "Action & Adventure TV" ->
+                builder.append("&with_genres=").append(if (request.name == "Action Movies") "28" else "10759")
+            "Adventure Movies" -> builder.append("&with_genres=12")
+            "Animation Movies", "Animation TV" ->
+                builder.append("&with_genres=16")
+            "Comedy Movies", "Comedy TV" ->
+                builder.append("&with_genres=35")
+            "Crime Movies", "Crime TV" ->
+                builder.append("&with_genres=80")
+            "Documentary Movies", "Documentary TV" ->
+                builder.append("&with_genres=99")
+            "Drama Movies", "Drama TV" ->
+                builder.append("&with_genres=").append(if (request.name == "Drama Movies") "18" else "18")
+            "Family Movies", "Family TV" ->
+                builder.append("&with_genres=").append(if (request.name == "Family Movies") "10751" else "10751")
+            "Fantasy Movies" -> builder.append("&with_genres=14")
+            "History Movies" -> builder.append("&with_genres=36")
+            "Horror Movies" -> builder.append("&with_genres=27")
+            "Music Movies" -> builder.append("&with_genres=10402")
+            "Mystery Movies", "Mystery TV" ->
+                builder.append("&with_genres=9648")
+            "Romance Movies" -> builder.append("&with_genres=10749")
+            "Science Fiction Movies" -> builder.append("&with_genres=878")
+            "Thriller Movies" -> builder.append("&with_genres=53")
+            "War Movies" -> builder.append("&with_genres=10752")
+            "Western Movies", "Western TV" ->
+                builder.append("&with_genres=").append(if (request.name == "Western Movies") "37" else "37")
+            "Kids TV" -> builder.append("&with_genres=10762")
+            "Sci-Fi & Fantasy TV" -> builder.append("&with_genres=10765")
+            "Soap TV" -> builder.append("&with_genres=10766")
+            "Talk TV" -> builder.append("&with_genres=10767")
+            "War & Politics TV" -> builder.append("&with_genres=10768")
         }
         if (request.name == "Latest Movies") {
             builder.append("&primary_release_date.lte=").append(today())
