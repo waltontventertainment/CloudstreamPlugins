@@ -2,6 +2,16 @@
 
 # `Cloudstream3 Plugin Repo Template`
 
+## Cloudstream loader
+
+After the GitHub Actions build finishes, add this repository manifest to Cloudstream:
+
+```text
+https://raw.githubusercontent.com/waltontventertainment/CloudstreamPlugins/builds/plugins.json
+```
+
+In Cloudstream: **Settings -> Extensions -> Add repository**, then add the manifest URL above.
+
 Template for a [Cloudstream3](https://github.com/recloudstream) plugin repo
 
 **⚠️ Make sure you check "Include all branches" when using this template**
