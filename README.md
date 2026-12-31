@@ -10,6 +10,12 @@ After the GitHub Actions build finishes, add this repository manifest to Cloudst
 https://raw.githubusercontent.com/waltontventertainment/CloudstreamPlugins/builds/plugins.json
 ```
 
+For a Cloudstream repository entry, use:
+
+```text
+https://raw.githubusercontent.com/waltontventertainment/CloudstreamPlugins/builds/repo.json
+```
+
 In Cloudstream: **Settings -> Extensions -> Add repository**, then add the manifest URL above.
 
 Template for a [Cloudstream3](https://github.com/recloudstream) plugin repo

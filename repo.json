@@ -1,0 +1,8 @@
+{
+  "name": "Walton TV Entertainment",
+  "description": "Cloudstream plugins for Walton TV Entertainment",
+  "manifestVersion": 1,
+  "pluginLists": [
+    "https://raw.githubusercontent.com/waltontventertainment/CloudstreamPlugins/builds/plugins.json"
+  ]
+}
