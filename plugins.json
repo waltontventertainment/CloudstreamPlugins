@@ -1,0 +1,22 @@
+[
+    {
+        "fileHash": "sha256-7a807f447f3082361856f9fc337ff1ce5bb72f94fd588d762e9aebb1e4157528",
+        "apiVersion": 1,
+        "repositoryUrl": "https://github.com/waltontventertainment/CloudstreamPlugins",
+        "fileSize": 39078,
+        "status": 1,
+        "language": "en",
+        "authors": [
+            "waltontventertainment"
+        ],
+        "tvTypes": [
+            "Movie",
+            "TvSeries"
+        ],
+        "version": 1,
+        "internalName": "VidboxProvider",
+        "description": "Movies and TV shows from Vidbox",
+        "url": "https://raw.githubusercontent.com/waltontventertainment/CloudstreamPlugins/builds/VidboxProvider.cs3",
+        "name": "VidboxProvider"
+    }
+]
