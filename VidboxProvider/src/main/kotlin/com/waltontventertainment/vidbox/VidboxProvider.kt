@@ -10,6 +10,10 @@ import com.lagradost.cloudstream3.MainAPI
 import com.lagradost.cloudstream3.MainPageRequest
 import com.lagradost.cloudstream3.SearchResponse
 import com.lagradost.cloudstream3.ShowStatus
+import com.lagradost.cloudstream3.SubtitleFile
+import com.lagradost.cloudstream3.mainPageOf
+import com.lagradost.cloudstream3.newHomePageResponse
+import com.lagradost.cloudstream3.newSubtitleFile
 import com.lagradost.cloudstream3.TvType
 import com.lagradost.cloudstream3.newEpisode
 import com.lagradost.cloudstream3.newMovieLoadResponse
@@ -18,7 +22,6 @@ import com.lagradost.cloudstream3.newTvSeriesLoadResponse
 import com.lagradost.cloudstream3.newTvSeriesSearchResponse
 import com.lagradost.cloudstream3.utils.AppUtils.parseJson
 import com.lagradost.cloudstream3.utils.ExtractorLink
-import com.lagradost.cloudstream3.utils.SubtitleFile
 import com.lagradost.cloudstream3.utils.loadExtractor
 import java.net.URLEncoder
 import java.text.SimpleDateFormat
@@ -107,7 +110,6 @@ class VidboxProvider : MainAPI() {
                 backgroundPosterUrl = details.backdropPath?.let { "$IMAGE_BASE/w1280$it" }
                 plot = buildPlot(details.overview, details.tagline)
                 year = details.releaseDate?.take(4)?.toIntOrNull()
-                rating = details.voteAverage?.times(10)?.toInt()
                 tags = details.genres.map { it.name }
                 duration = details.runtime
             }
@@ -118,9 +120,9 @@ class VidboxProvider : MainAPI() {
                 .let { all -> all.filter { it.seasonNumber > 0 }.ifEmpty { all } }
                 .sortedBy { it.seasonNumber }
 
-            for (season in seasons) {
+            for (seasonSummary in seasons) {
                 val seasonDetails = appJson<SeasonDetails>(
-                    "$tmdbUrl/tv/$id/season/${season.seasonNumber}?api_key=$tmdbKey",
+                    "$tmdbUrl/tv/$id/season/${seasonSummary.seasonNumber}?api_key=$tmdbKey",
                 )
                 seasonDetails.episodes.forEach { episode ->
                     val date = episode.airDate?.toEpochMillis()
@@ -128,8 +130,8 @@ class VidboxProvider : MainAPI() {
                         newEpisode("/watch/tv/$id?s=${episode.seasonNumber}&e=${episode.episodeNumber}") {
                             name = "S${episode.seasonNumber} E${episode.episodeNumber}" +
                                 (episode.name?.takeIf { it.isNotBlank() }?.let { " - $it" } ?: "")
-                            season = episode.seasonNumber
-                            episode = episode.episodeNumber
+                            this.season = episode.seasonNumber
+                            this.episode = episode.episodeNumber
                             this.date = date
                             this.posterUrl = episode.stillPath?.let { "$IMAGE_BASE/w300$it" }
                             this.description = episode.overview
@@ -143,7 +145,6 @@ class VidboxProvider : MainAPI() {
                 backgroundPosterUrl = details.backdropPath?.let { "$IMAGE_BASE/w1280$it" }
                 plot = buildPlot(details.overview, details.tagline)
                 year = details.firstAirDate?.take(4)?.toIntOrNull()
-                rating = details.voteAverage?.times(10)?.toInt()
                 tags = details.genres.map { it.name }
                 showStatus = when (details.status) {
                     "Returning Series", "In Production" -> ShowStatus.Ongoing
@@ -173,7 +174,7 @@ class VidboxProvider : MainAPI() {
             val subtitleList = app.get("$subtitleUrl/$mediaPath", headers = vidrockHeaders).text
             parseJson<List<SubtitleDto>>(subtitleList).forEach {
                 if (!it.file.isNullOrBlank()) {
-                    subtitleCallback(SubtitleFile(it.label ?: "Subtitle", it.file))
+                    subtitleCallback(newSubtitleFile(it.label ?: "Subtitle", it.file))
                 }
             }
         } catch (_: Exception) {
